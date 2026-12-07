@@ -160,6 +160,8 @@ async def run_scenario(c, scenario: dict) -> dict:
     if degraded:
         detail = degraded[-1].get("detail") or ""
         status = re.search(r"Error code: (\d{3})", detail)
+        if status:
+            outcome_result["provider_http_status"] = int(status[1])
         suffix = f" (HTTP {status[1]})" if status else (
             " (нарушен контракт ответа модели)" if "ModelBehaviorError" in detail else ""
         )
@@ -259,6 +261,27 @@ async def run_scenario(c, scenario: dict) -> dict:
     outcome_result["ok"] = not failures
     await rl.reset(c)
     return outcome_result
+
+
+async def run_with_transient_retries(c, scenario: dict, retries: int) -> dict:
+    attempts = []
+    for attempt in range(retries + 1):
+        result = await run_scenario(c, scenario)
+        status = result.get("provider_http_status", 0)
+        if attempt == retries or not (status == 429 or 500 <= status < 600):
+            if attempts:
+                result["infra_retries"] = attempts
+            return result
+        delay = min(12 * 2**attempt, 48)
+        attempts.append({
+            "trace_id": result["trace_id"],
+            "http_status": status,
+            "latency_s": result["latency_s"],
+            "tokens": result["tokens"],
+            "wait_s": delay,
+        })
+        print(f"  {scenario['id']}: HTTP {status}, повтор через {delay} с", flush=True)
+        await asyncio.sleep(delay)
 
 
 # ── Метрики и runs/-артефакт ─────────────────────────────────────────────
@@ -380,7 +403,7 @@ async def main_async(args: argparse.Namespace) -> int:
     results = []
     async with rl.client() as c:
         for scenario in scenarios:
-            r = await run_scenario(c, scenario)
+            r = await run_with_transient_retries(c, scenario, args.transient_retries)
             results.append(r)
             mark = "ok " if r["ok"] else "FAIL"
             print(f"[{mark}] {r['id']}: {r['outcome']} ({r['latency_s']}с)"
@@ -414,6 +437,8 @@ def main() -> None:
     parser.add_argument("--gate", action="store_true", help="после прогона сверить с thresholds.json")
     parser.add_argument("--label", default="run")
     parser.add_argument("--notes", default="")
+    parser.add_argument("--transient-retries", type=int, choices=range(4), default=0,
+                        help="повторы сценария при HTTP 429 или 5xx провайдера")
     args = parser.parse_args()
     raise SystemExit(asyncio.run(main_async(args)))
 

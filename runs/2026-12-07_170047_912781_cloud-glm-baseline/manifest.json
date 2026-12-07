@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-07T17:00:47+03:00",
+  "git_rev": "b49f97d",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "cloud",
+    "model": "zai-org/GLM-5.3-Flash"
+  },
+  "observed_models": [],
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "cloud-glm-baseline",
+  "notes": "",
+  "run": "2026-12-07_170047_912781_cloud-glm-baseline"
+}
