@@ -10,6 +10,8 @@ TODO(гибрид): check(providers) → {"mode": ok|local_only|cloud_only|none}
 """
 from __future__ import annotations
 
+NONE_NOTICE = "Не могу продолжить обработку сообщения. Передаю обращение оператору."
+
 
 def check(providers) -> dict:
     raise NotImplementedError("TODO(гибрид)")

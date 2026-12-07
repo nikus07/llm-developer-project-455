@@ -54,7 +54,7 @@ def battery_version() -> str:
     """Версия батареи: sha256 содержимого сценариев, вычисляется — не пишется рукой."""
     h = hashlib.sha256()
     for path in sorted(SCENARIOS_DIR.glob("*.json")):
-        h.update(path.read_bytes())
+        h.update(path.read_text(encoding="utf-8").encode("utf-8"))
     return h.hexdigest()[:12]
 
 
@@ -158,8 +158,11 @@ async def run_scenario(c, scenario: dict) -> dict:
     if not trace_id or not (text or has_card) or any(e.get("type") == "error" for e in events):
         failures.append("нет завершённого ответа контура")
     if degraded:
-        status = re.search(r"Error code: (\d{3})", degraded[-1].get("detail") or "")
-        suffix = f" (HTTP {status[1]})" if status else ""
+        detail = degraded[-1].get("detail") or ""
+        status = re.search(r"Error code: (\d{3})", detail)
+        suffix = f" (HTTP {status[1]})" if status else (
+            " (нарушен контракт ответа модели)" if "ModelBehaviorError" in detail else ""
+        )
         failures.append(f"ход завершился деградацией провайдеров{suffix}")
 
     # ── expect.outcome ──
