@@ -54,7 +54,7 @@ def battery_version() -> str:
     """Версия батареи: sha256 содержимого сценариев, вычисляется — не пишется рукой."""
     h = hashlib.sha256()
     for path in sorted(SCENARIOS_DIR.glob("*.json")):
-        h.update(path.read_text(encoding="utf-8").encode("utf-8"))
+        h.update(path.read_bytes())
     return h.hexdigest()[:12]
 
 

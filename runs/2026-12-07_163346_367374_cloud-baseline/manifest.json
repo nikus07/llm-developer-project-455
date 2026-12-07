@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-07T16:33:46+03:00",
+  "git_rev": "de8bb99",
+  "battery_version": "b0a9d9c87dfd",
+  "provider": {
+    "name": "cloud",
+    "model": "MiniMaxAI/MiniMax-M2.7"
+  },
+  "observed_models": [],
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "cloud-baseline",
+  "notes": "",
+  "run": "2026-12-07_163346_367374_cloud-baseline"
+}
