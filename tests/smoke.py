@@ -542,7 +542,8 @@ async def group_6_providers() -> None:
     check("6", "llm_calls_provider_columns", {"provider", "model_version"} <= set(cols), str(cols))
 
     # trace_id доходит до SSE-событий (им его несёт ход)
-    async with _client() as c:
+    # Локальная модель на CPU может начать отдавать события позже сетевого таймаута.
+    async with httpx.AsyncClient(trust_env=False, timeout=httpx.Timeout(15, read=180)) as c:
         r = await c.post(f"{config.BACKEND_URL}/api/session", json={"user": "anna"})
         session_id = r.json()["session_id"]
         events = []

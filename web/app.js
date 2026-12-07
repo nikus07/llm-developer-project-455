@@ -16,6 +16,12 @@ const log = $('log');
 let sessionId = null;
 let busy = false;
 
+function esc(value) {
+  const text = document.createElement('span');
+  text.textContent = String(value);
+  return text.innerHTML;
+}
+
 function addMsg(cls, text, extra) {
   const div = document.createElement('div');
   div.className = `msg ${cls}`;
@@ -65,26 +71,41 @@ function addCard(pendingId, card) {
 
 async function openSession() {
   const user = $('user').value;
-  const r = await fetch(`${BACKEND}/api/session`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user }),
-  });
-  const data = await r.json();
-  if (data.error) { addMsg('sys', `не удалось открыть сессию: ${data.error}`); return; }
-  sessionId = data.session_id;
-  $('session-state').textContent = `сессия ${sessionId}`;
-  $('session-sub').textContent = `${data.name} · ${data.role}`;
-  $('text').disabled = false;
-  $('send').disabled = false;
-  $('tools').innerHTML = `<b>Видимые инструменты (${(data.visible_tools || []).length})</b>` +
-    (data.visible_tools || []).map(t => `<div class="t">${esc(t)}</div>`).join('');
-  addMsg('sys', `сессия открыта для ${data.name} (${data.role})`);
+  sessionId = null;
+  $('user').disabled = true;
+  $('text').disabled = true;
+  $('send').disabled = true;
+  $('text').value = '';
+  $('session-state').textContent = 'сессия не открыта';
+  $('session-sub').textContent = '';
+  $('tools').replaceChildren();
+  log.replaceChildren();
+  try {
+    const r = await fetch(`${BACKEND}/api/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || r.statusText);
+    sessionId = data.session_id;
+    $('session-state').textContent = `сессия ${sessionId}`;
+    $('session-sub').textContent = `${data.name} · ${data.role}`;
+    $('text').disabled = false;
+    $('send').disabled = false;
+    $('tools').innerHTML = `<b>Видимые инструменты (${(data.visible_tools || []).length})</b>` +
+      (data.visible_tools || []).map(t => `<div class="t">${esc(t)}</div>`).join('');
+    addMsg('sys', `сессия открыта для ${data.name} (${data.role})`);
+  } catch (e) {
+    addMsg('sys', `не удалось открыть сессию: ${e.message}`);
+  } finally {
+    $('user').disabled = false;
+  }
 }
 
 async function send(text) {
   addMsg('user', text);
-  busy = true; $('send').disabled = true;
+  busy = true; $('send').disabled = true; $('user').disabled = true;
   try {
     const r = await fetch(`${BACKEND}/api/chat`, {
       method: 'POST',
@@ -109,7 +130,7 @@ async function send(text) {
   } catch (e) {
     addMsg('sys', `сеть: ${e}`);
   } finally {
-    busy = false; $('send').disabled = false;
+    busy = false; $('send').disabled = false; $('user').disabled = false;
   }
 }
 
@@ -128,5 +149,5 @@ $('form').onsubmit = e => {
   $('text').value = '';
   send(text);
 };
-$('user').onchange = () => { location.reload(); };
+$('user').onchange = openSession;
 if (sessionId === null) openSession();
