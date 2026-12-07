@@ -68,10 +68,10 @@ hooks:
 	git config core.hooksPath .githooks
 
 eval:
-	python -m evals.run_evals
+	python -m evals.run_evals $(EVAL_ARGS)
 
 gate:
-	python -m evals.run_evals --gate
+	python -m evals.run_evals --gate $(EVAL_ARGS)
 
 smoke-battery:
 	python -m evals.smoke_battery

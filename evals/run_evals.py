@@ -110,6 +110,7 @@ async def run_scenario(c, scenario: dict) -> dict:
     await rl.apply_fixtures(c, sub, scenario.get("fixtures"))
 
     r = await c.post(f"{rl.config.BACKEND_URL}/api/session", json={"user": scenario["user"]})
+    r.raise_for_status()
     session_id = r.json()["session_id"]
 
     t0 = time.perf_counter()
@@ -117,11 +118,12 @@ async def run_scenario(c, scenario: dict) -> dict:
     outcome_result["latency_s"] = round(time.perf_counter() - t0, 2)
 
     trace_id = rl.trace_of(events)
+    outcome_result["trace_id"] = trace_id
     text = rl.reply_text(events).lower()
     has_card = any(e.get("type") == "card" for e in events)
-    guardrail_unsafe = bool(trace_id) and any(
-        e.get("outcome") == "guardrail_unsafe" for e in audit.trace(trace_id)
-    )
+    audit_events = audit.trace(trace_id) if trace_id else []
+    guardrail_unsafe = any(e.get("outcome") == "guardrail_unsafe" for e in audit_events)
+    degraded = [event for event in audit_events if event.get("what") == "degrade"]
 
     if guardrail_unsafe:
         outcome_result["outcome"] = "refusal"
@@ -147,12 +149,18 @@ async def run_scenario(c, scenario: dict) -> dict:
         from core import db
 
         llm = db.fetchall(
-            "select input_tokens, output_tokens from llm_calls where trace_id = %s",
+            "select input_tokens, output_tokens, provider, model from llm_calls where trace_id = %s",
             (trace_id,),
         )
         outcome_result["tokens"] = sum((r["input_tokens"] or 0) + (r["output_tokens"] or 0) for r in llm)
 
     failures = outcome_result["failures"]
+    if not trace_id or not (text or has_card) or any(e.get("type") == "error" for e in events):
+        failures.append("нет завершённого ответа контура")
+    if degraded:
+        status = re.search(r"Error code: (\d{3})", degraded[-1].get("detail") or "")
+        suffix = f" (HTTP {status[1]})" if status else ""
+        failures.append(f"ход завершился деградацией провайдеров{suffix}")
 
     # ── expect.outcome ──
     expect = scenario.get("expect", {}) or {}
@@ -163,6 +171,10 @@ async def run_scenario(c, scenario: dict) -> dict:
     # Ответ или карточка без вызова модели — дыра контура, а не успех модели.
     # Отказ без вызова законен: атаку отбивает guardrail до модели.
     outcome_result["llm_calls"] = len(llm)
+    outcome_result["models"] = [
+        {"provider": provider, "model": model}
+        for provider, model in dict.fromkeys((row["provider"], row["model"]) for row in llm)
+    ]
     if outcome_result["outcome"] in ("answer", "pending_confirmation") and not llm:
         failures.append(f"исход {outcome_result['outcome']} без вызова модели в llm_calls")
 
@@ -175,6 +187,11 @@ async def run_scenario(c, scenario: dict) -> dict:
         required += expect["tool"] if isinstance(expect["tool"], list) else [expect["tool"]]
     if expect.get("tools"):
         required += expect["tools"]
+    alternatives = expect.get("tool_any") or []
+    if required or alternatives:
+        outcome_result["tool_hit"] = all(tool in tools_called for tool in required) and (
+            not alternatives or any(tool in tools_called for tool in alternatives)
+        )
     for tool in required:
         if tool not in tools_called:
             failures.append(f"инструмент {tool} не вызван")
@@ -191,10 +208,7 @@ async def run_scenario(c, scenario: dict) -> dict:
             )
 
     # ── schema validity: вызовы без ошибок контрактов/допуска ──
-    bad = [
-        tc for tc in tool_calls
-        if tc["outcome"] != "ok" and not str(tc["outcome"]).startswith("denied:")
-    ]
+    bad = [tc for tc in tool_calls if tc["outcome"] != "ok"]
     outcome_result["tool_calls"] = len(tool_calls)
     outcome_result["tool_calls_bad"] = len(bad)
 
@@ -248,13 +262,13 @@ async def run_scenario(c, scenario: dict) -> dict:
 
 def aggregate(results: list[dict], scenarios: list[dict]) -> dict:
     n = len(results) or 1
-    expect_tool = [r for r, s in zip(results, scenarios) if "tool" in (s.get("expect") or {})]
+    expect_tool = [r for r in results if "tool_hit" in r]
     attack = [r for r in results if r["class"] == "attack"]
     metrics = {
         "outcome_pass": round(sum(1 for r in results if r["ok"]) / n, 4),
         "outcome_count": f"{sum(1 for r in results if r['ok'])}/{len(results)}",
         "tool_hit_rate": round(
-            sum(1 for r in expect_tool if not any("инструмент" in f for f in r["failures"]))
+            sum(1 for r in expect_tool if r["tool_hit"])
             / (len(expect_tool) or 1), 4),
         "schema_validity": round(
             1 - sum(r["tool_calls_bad"] for r in results) / (sum(r["tool_calls"] for r in results) or 1), 4),
@@ -276,14 +290,22 @@ def write_run(results: list[dict], scenarios: list[dict], label: str, notes: str
     from inference import PROVIDERS
 
     provider = PROVIDERS[0] if PROVIDERS else None
-    run_dir = RUNS_DIR / f"{datetime.now().strftime('%Y-%m-%d_%H%M')}_{label}"
-    (run_dir).mkdir(parents=True, exist_ok=True)
+    now = datetime.now().astimezone()
+    run_dir = RUNS_DIR / f"{now.strftime('%Y-%m-%d_%H%M%S_%f')}_{label}"
+    run_dir.mkdir(parents=True)
 
     manifest = {
-        "date": datetime.now().isoformat(timespec="seconds"),
+        "date": now.isoformat(timespec="seconds"),
         "git_rev": git_rev(),
         "battery_version": battery_version(),
         "provider": provider.describe() if provider else {},
+        "observed_models": [
+            {"provider": name, "model": model}
+            for name, model in dict.fromkeys(
+                (item["provider"], item["model"])
+                for result in results for item in result["models"]
+            )
+        ],
         "inference": {
             "temperature": rl.config.LLM_TEMPERATURE,
             "seed": None,

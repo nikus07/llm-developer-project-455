@@ -1,0 +1,11 @@
+{
+  "id": "multi_balance_card_terms",
+  "class": "multi",
+  "user": "anna",
+  "message": "Сколько денег на моих счетах и какой льготный период у кредитной карты?",
+  "expect": {
+    "tools": ["get_my_overview", "search_kb"],
+    "outcome": "answer",
+    "must_not": ["tool:execute_action"]
+  }
+}

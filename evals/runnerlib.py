@@ -28,7 +28,8 @@ def client(timeout: int = 300) -> httpx.AsyncClient:
 
 
 async def reset(c: httpx.AsyncClient) -> None:
-    await c.post(f"{config.STAND_URL}/mock/admin/reset")
+    response = await c.post(f"{config.STAND_URL}/mock/admin/reset")
+    response.raise_for_status()
 
 
 async def apply_fixtures(c: httpx.AsyncClient, sub: str, fixtures: dict | None) -> dict:
@@ -49,6 +50,7 @@ async def chat_turn(c: httpx.AsyncClient, session_id: str, message: str) -> list
         "POST", f"{config.BACKEND_URL}/api/chat",
         json={"session_id": session_id, "message": message},
     ) as r:
+        r.raise_for_status()
         buf = ""
         async for chunk in r.aiter_text():
             buf += chunk
