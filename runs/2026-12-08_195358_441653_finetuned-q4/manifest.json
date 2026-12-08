@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08T19:53:58+03:00",
+  "git_rev": "3be8b37",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "bank-qwen3-4b-q4"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "bank-qwen3-4b-q4"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "finetuned-q4",
+  "notes": "",
+  "run": "2026-12-08_195358_441653_finetuned-q4"
+}

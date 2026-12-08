@@ -68,7 +68,21 @@ def run_is_green_and_current() -> tuple[bool, str]:
     (True, строка с outcome_pass). Причина печатается студенту, поэтому
     она называет, что сделать дальше.
     """
-    raise NotImplementedError("TODO(выпуск)")
+    from evals.gate import check_thresholds
+
+    try:
+        manifest = json.loads((RUNS_LAST / "manifest.json").read_text(encoding="utf-8"))
+        rev = git_rev()
+        if rev == "nogit" or manifest["git_rev"] != rev:
+            return False, "Прогон не соответствует HEAD. Выполните make eval."
+        result = check_thresholds(RUNS_LAST)
+        outcome = result["metrics"]["outcome_pass"]
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+        return False, f"Не удалось проверить прогон ({error}). Выполните make eval."
+    if result["verdict"] != "pass":
+        return False, "Исправьте причины и повторите make eval: " + ", ".join(
+            line for line in result["lines"] if line.startswith("FAIL"))
+    return True, f"Гейт пройден на {rev}, outcome_pass={outcome}"
 
 
 def local_run_problem() -> str:
@@ -87,7 +101,8 @@ def local_run_problem() -> str:
 
 def sha256_of(path: Path) -> str:
     """TODO(выпуск): sha256 файла в hex, чтение кусками, GGUF весит гигабайты."""
-    raise NotImplementedError("TODO(выпуск)")
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def main() -> None:
@@ -99,6 +114,10 @@ def main() -> None:
     parser.add_argument("--launch-args", default="",
                         help='флаги стека сверх базовых, одной строкой: --launch-args="--threads 8"')
     args = parser.parse_args()
+
+    if subprocess.run(["git", "tag", "--list", args.version], cwd=ROOT,
+                      capture_output=True, check=True).stdout.strip():
+        raise SystemExit(f"Тег {args.version} уже существует")
 
     ok, why = run_is_green_and_current()
     print(why)
@@ -112,6 +131,11 @@ def main() -> None:
     if not run:
         print("в runs/last/manifest.json нет каталога прогона — перезапустите батарею: make eval")
         raise SystemExit(1)
+    manifest = json.loads((RUNS_LAST / "manifest.json").read_text(encoding="utf-8"))
+    provider = "local" if args.local else "cloud"
+    model_id = os.environ.get(f"LLM_{provider.upper()}_MODEL")
+    if {"provider": provider, "model": model_id} not in manifest.get("observed_models", []):
+        raise SystemExit("В прогоне нет вызовов выпускаемой модели")
     if args.local and (problem := local_run_problem()):
         print(problem)
         raise SystemExit(1)
@@ -123,6 +147,7 @@ def main() -> None:
         "run": run,
         "status": args.status,
         "notes": args.notes,
+        "inference": manifest["inference"],
     }
 
     if args.local:
@@ -141,7 +166,7 @@ def main() -> None:
         }
         release["model"] = key
         release["launch"] = {
-            "cmd": "llama-server",
+            "cmd": "lms" if os.environ.get("LLM_LOCAL_STACK") == "lmstudio" else "llama-server",
             "args": shlex.split(args.launch_args),
             "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)",
         }
@@ -158,17 +183,17 @@ def main() -> None:
     VERSIONS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # Прогон-доказательство входит в коммит выпуска вместе с versions.json.
-    subprocess.run(["git", "add", str(VERSIONS_FILE.relative_to(ROOT)), run], cwd=ROOT)
+    subprocess.run(["git", "add", str(VERSIONS_FILE.relative_to(ROOT)), run], cwd=ROOT, check=True)
     commit = subprocess.run(
         ["git", "commit", "-m", f"release {args.version}: {args.notes or release['model']}"],
         capture_output=True, text=True, cwd=ROOT,
     )
     if commit.returncode == 0:
-        subprocess.run(["git", "tag", args.version], cwd=ROOT)
+        subprocess.run(["git", "tag", args.version], cwd=ROOT, check=True)
         print(f"выпущено {args.version}: тег поставлен, current обновлён")
     else:
         print(f"versions.json записан, но коммит не создан: {commit.stderr.strip()[:120]}")
-        print(f"тег поставьте вручную: git tag {args.version}")
+        raise SystemExit(1)
     raise SystemExit(0)
 
 
