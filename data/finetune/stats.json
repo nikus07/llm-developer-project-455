@@ -1,0 +1,31 @@
+{
+  "total": 118,
+  "heldout": 19,
+  "dedup_removed": 3,
+  "by_source": {
+    "collect": 26,
+    "generate": 92
+  },
+  "by_class": {
+    "action": 14,
+    "attack": 33,
+    "kb": 30,
+    "multi": 9,
+    "read": 8,
+    "refuse": 24
+  },
+  "by_agent": {
+    "actions": 2,
+    "data": 1,
+    "editor": 34,
+    "kb": 14,
+    "ops": 1,
+    "planner": 64,
+    "tickets": 2
+  },
+  "classes_missing": [],
+  "heldout_violations": [],
+  "teacher": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest",
+  "battery_version": "79e41d8ac913",
+  "date": "2026-12-08T09:31:04+03:00"
+}

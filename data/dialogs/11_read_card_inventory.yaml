@@ -1,0 +1,9 @@
+# Независимая реплика для обучения чтению, без формулировки батареи.
+name: 11_read_card_inventory
+user: anna
+turns:
+  - say: Покажи, какие карты выпущены на моё имя.
+    expect:
+      plan_has: [data]
+      reply_matches: ['4417', '8902']
+      card: false

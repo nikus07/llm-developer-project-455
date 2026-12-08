@@ -163,7 +163,7 @@ async def next_plan(planner, history: list, message: str, trace_id: str = ""):
     Провайдера выбирает inference — как и для всех вызовов хода:
     sticky по trace_id держит ход на одной модели.
     """
-    from app.llm import record_call, run_logged
+    from app.llm import capture_call, record_call, run_logged
     from inference import resolve
     from inference.guided import repair_plan
 
@@ -183,12 +183,19 @@ async def next_plan(planner, history: list, message: str, trace_id: str = ""):
             if item.get("role") in ("user", "assistant") and isinstance(content, str):
                 messages.append({"role": item["role"], "content": content})
         started = time.perf_counter()
+        usage = (0, 0)
 
         def log_usage(input_tokens: int, output_tokens: int) -> None:
-            record_call(provider, f"{planner.name} (repair)", trace_id,
-                        int((time.perf_counter() - started) * 1000), input_tokens, output_tokens)
+            nonlocal usage
+            usage = input_tokens, output_tokens
 
         repaired = await repair_plan(messages, Plan.model_json_schema(), invalid.content,
                                      invalid.details, record_usage=log_usage)
         plan = Plan.model_validate(repaired)
-        return plan, [*history, user_turn, {"role": "assistant", "content": plan.model_dump_json()}]
+        thread = [*history, user_turn, {"role": "assistant", "content": plan.model_dump_json()}]
+        latency_ms = int((time.perf_counter() - started) * 1000)
+        agent_name = f"{planner.name} (repair)"
+        capture_call(trace_id, f"{provider.name}:{agent_name}", provider, message, thread,
+                     plan, latency_ms, *usage, planner.instructions)
+        record_call(provider, agent_name, trace_id, latency_ms, *usage)
+        return plan, thread

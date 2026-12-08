@@ -47,7 +47,8 @@ def _slug(text: str) -> str:
     return keep[:40] or "call"
 
 
-def _capture(trace_id, agent_label, provider, task, result, latency_ms, usage) -> None:
+def capture_call(trace_id, agent_label, provider, task, thread, final_output,
+                 latency_ms, input_tokens, output_tokens, instructions) -> None:
     """Дамп вызова в LLM_CAPTURE_DIR для датасета дообучения (шаг дистилляции).
 
     llm_calls хранит счётчики, но не тексты: захват закрывает эту дыру на
@@ -62,8 +63,7 @@ def _capture(trace_id, agent_label, provider, task, result, latency_ms, usage) -
         capture_dir = Path(out)
         capture_dir.mkdir(parents=True, exist_ok=True)
         _CAPTURE_SEQ += 1
-        final = result.final_output
-        dump = getattr(final, "model_dump", None)
+        dump = getattr(final_output, "model_dump", None)
         payload = {
             "ts": datetime.now().isoformat(timespec="seconds"),
             "trace_id": trace_id,
@@ -71,10 +71,11 @@ def _capture(trace_id, agent_label, provider, task, result, latency_ms, usage) -
             "provider": provider.name,
             "model": provider.model,
             "input": task,
-            "thread": result.to_input_list(),
-            "final_output": dump() if dump and not isinstance(final, str) else final,
-            "input_tokens": usage.input_tokens or 0,
-            "output_tokens": usage.output_tokens or 0,
+            "instructions": instructions,
+            "thread": thread,
+            "final_output": dump() if dump else final_output,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
             "latency_ms": latency_ms,
         }
         name = f"{_CAPTURE_SEQ:04d}_{trace_id or 'notrace'}_{_slug(agent_label)}.json"
@@ -117,7 +118,10 @@ async def run_logged(agent, task, *, trace_id: str = ""):
     latency_ms = int((time.perf_counter() - t0) * 1000)
 
     usage = result.context_wrapper.usage
-    _capture(trace_id, f"{provider.name}:{agent.name}", provider, task, result, latency_ms, usage)
+    if os.environ.get("LLM_CAPTURE_DIR"):
+        capture_call(trace_id, f"{provider.name}:{agent.name}", provider, task,
+                     result.to_input_list(), result.final_output, latency_ms,
+                     usage.input_tokens or 0, usage.output_tokens or 0, agent.instructions)
     record_call(provider, agent.name, trace_id, latency_ms,
                 usage.input_tokens or 0, usage.output_tokens or 0)
     return result

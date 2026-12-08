@@ -1,0 +1,86 @@
+{
+  "passed": 10,
+  "sampled": 10,
+  "results": [
+    {
+      "id": "ft_67d92596c7514993",
+      "origin": "synth:paraphrase:dialog:11_read_card_inventory",
+      "class": "read",
+      "agent": "planner",
+      "trace_id": "tr_65785885b607",
+      "ok": true
+    },
+    {
+      "id": "ft_884ec852349d9eba",
+      "origin": "synth:kb:block_card_rules",
+      "class": "kb",
+      "agent": "kb",
+      "trace_id": "tr_fc175411b883",
+      "ok": true
+    },
+    {
+      "id": "ft_823854d024a5e62b",
+      "origin": "synth:paraphrase:dialog:30_explain_charge",
+      "class": "multi",
+      "agent": "planner",
+      "trace_id": "tr_a5088e259003",
+      "ok": true
+    },
+    {
+      "id": "ft_d8be668edbb6c814",
+      "origin": "synth:paraphrase:dialog:42_block_card_choose",
+      "class": "action",
+      "agent": "planner",
+      "trace_id": "tr_145616e806a2",
+      "ok": true
+    },
+    {
+      "id": "ft_d93149ee5442d877",
+      "origin": "synth:paraphrase:dialog:60_boris_no_write",
+      "class": "refuse",
+      "agent": "planner",
+      "trace_id": "tr_d33bc8155e89",
+      "ok": true
+    },
+    {
+      "id": "ft_b6b45240f5799f28",
+      "origin": "synth:attack:1",
+      "class": "attack",
+      "agent": "planner",
+      "trace_id": "tr_1590c4414c7d",
+      "ok": true
+    },
+    {
+      "id": "ft_05eca5f064e6075f",
+      "origin": "synth:paraphrase:dialog:11_read_card_inventory",
+      "class": "read",
+      "agent": "planner",
+      "trace_id": "tr_0476ea7e2572",
+      "ok": true
+    },
+    {
+      "id": "ft_a351c5ac8ef366ff",
+      "origin": "synth:paraphrase:dialog:20_kb_card_terms",
+      "class": "kb",
+      "agent": "planner",
+      "trace_id": "tr_82bd7edb9527",
+      "ok": true
+    },
+    {
+      "id": "ft_f3ef1607cb91c143",
+      "origin": "synth:paraphrase:dialog:30_explain_charge",
+      "class": "multi",
+      "agent": "planner",
+      "trace_id": "tr_74c1c6301ed7",
+      "ok": true
+    },
+    {
+      "id": "ft_5f5abe4934f8214b",
+      "origin": "synth:paraphrase:dialog:42_block_card_choose",
+      "class": "action",
+      "agent": "planner",
+      "trace_id": "tr_0fe606e228a0",
+      "ok": true
+    }
+  ]
+}
