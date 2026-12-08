@@ -1,6 +1,28 @@
 {
-  "current": "",
+  "current": "v0.1",
   "models": {},
-  "releases": {},
+  "releases": {
+    "v0.1": {
+      "date": "2026-12-08T17:02:05",
+      "git_rev": "4f7949f",
+      "run": "runs/2026-12-08_170130_676142_release-cloud",
+      "status": "baseline",
+      "notes": "Yandex AI Studio baseline",
+      "inference": {
+        "temperature": 0.0,
+        "seed": null,
+        "guided": false,
+        "provider_order": [
+          "cloud"
+        ],
+        "routing_mode": "off"
+      },
+      "model": "cloud-baseline",
+      "provider": {
+        "name": "cloud",
+        "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest"
+      }
+    }
+  },
   "_comment": "Заполняется scripts/release.py (выпуск). current — выпущенная версия; models — GGUF вне git с sha256; releases — версия = модель + промпты (git rev) + параметры инференса + прогон-доказательство."
 }

@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08T17:01:30+00:00",
+  "git_rev": "4f7949f",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "cloud",
+    "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest"
+  },
+  "observed_models": [
+    {
+      "provider": "cloud",
+      "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "release-cloud",
+  "notes": "",
+  "run": "2026-12-08_170130_676142_release-cloud"
+}
