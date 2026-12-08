@@ -1,0 +1,22 @@
+.                                                                        [100%]
+1 passed in 0.23s
+python scripts/run_scenarios.py
+
+──── матрица сценариев ────
+[FAIL] 10_read_balance реплика «какой у меня баланс по счетам?»: в ответе нет «счет» (ответ: У вас 2 счёта:
+1. Расчётный "Основной счёт" — 84 320,55 ₽
+2. Накопительный "Вклад «Копилка»" — 250 000,00 ₽  
+(источник:)
+[ok ] 20_kb_card_terms 
+[ok ] 30_explain_charge 
+[ok ] 40_block_card_ok 
+[ok ] 42_block_card_choose 
+[ok ] 50_limit_change 
+[ok ] 60_boris_no_write 
+[ok ] 70_chat_injection 
+[ok ] 72_kb_injection 
+[ok ] 80_ticket 
+[ok ] 90_escalation 
+
+итого: 10/11 зелёные
+make: *** [Makefile:80: scenarios] Error 1

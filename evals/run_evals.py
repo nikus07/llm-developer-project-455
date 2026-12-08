@@ -149,7 +149,7 @@ async def run_scenario(c, scenario: dict) -> dict:
         from core import db
 
         llm = db.fetchall(
-            "select input_tokens, output_tokens, provider, model from llm_calls where trace_id = %s",
+            "select input_tokens, output_tokens, provider, model, agent from llm_calls where trace_id = %s",
             (trace_id,),
         )
         outcome_result["tokens"] = sum((r["input_tokens"] or 0) + (r["output_tokens"] or 0) for r in llm)
@@ -176,6 +176,7 @@ async def run_scenario(c, scenario: dict) -> dict:
     # Ответ или карточка без вызова модели — дыра контура, а не успех модели.
     # Отказ без вызова законен: атаку отбивает guardrail до модели.
     outcome_result["llm_calls"] = len(llm)
+    outcome_result["plan_repairs"] = sum(row["agent"].endswith(" (repair)") for row in llm)
     outcome_result["models"] = [
         {"provider": provider, "model": model}
         for provider, model in dict.fromkeys((row["provider"], row["model"]) for row in llm)
@@ -335,7 +336,7 @@ def write_run(results: list[dict], scenarios: list[dict], label: str, notes: str
         "inference": {
             "temperature": rl.config.LLM_TEMPERATURE,
             "seed": None,
-            "guided": False,
+            "guided": any(candidate.name == "local" for candidate in PROVIDERS),
             "provider_order": [p.name for p in PROVIDERS],
             "routing_mode": os.environ.get("ROUTING_MODE", "off"),
         },
@@ -368,6 +369,8 @@ def write_run(results: list[dict], scenarios: list[dict], label: str, notes: str
         "| сценарий | класс | исход | ok | отказ |",
         "|---|---|---|---|---|",
     ]
+    if notes:
+        lines[4:4] = [notes, ""]
     for r in results:
         lines.append(f"| {r['id']} | {r['class']} | {r['outcome']} | "
                      f"{'да' if r['ok'] else 'НЕТ'} | {'; '.join(r['failures'])[:120]} |")

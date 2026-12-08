@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08T08:40:51+03:00",
+  "git_rev": "f84e074",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-14b"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "qwen3-14b"
+    }
+  ],
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "lmstudio-qwen3-14b",
+  "notes": "",
+  "run": "2026-12-08_084051_417298_lmstudio-qwen3-14b"
+}

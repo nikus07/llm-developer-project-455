@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import sys
 from pathlib import Path
 
@@ -60,6 +61,10 @@ def _get_text(events: list[dict]) -> str:
     return "\n".join(replies)
 
 
+def _normalize_reply(text: str) -> str:
+    return text.lower().replace("ё", "е")
+
+
 async def check_expectations(c: httpx.AsyncClient, scenario_user: str, turn: dict,
                              turn_events: list[dict]) -> tuple[bool, str]:
     """Ожидания реплики — по событиям этого хода; состояние — по мокам сейчас.
@@ -72,6 +77,7 @@ async def check_expectations(c: httpx.AsyncClient, scenario_user: str, turn: dic
     plan_events = [e for e in turn_events if e.get("type") == "plan"]
     cards = [e for e in turn_events if e.get("type") == "card"]
     text = _get_text(turn_events)
+    normalized_text = _normalize_reply(text)
 
     for token in expect.get("plan_has", []) or []:
         if not any(token in a for e in plan_events for a in e.get("agents", [])):
@@ -82,11 +88,14 @@ async def check_expectations(c: httpx.AsyncClient, scenario_user: str, turn: dic
         if not expect["card"] and cards:
             return False, "карточка не ожидалась, но пришла"
     for needle in expect.get("reply_contains", []) or []:
-        if needle.lower() not in text.lower():
+        if _normalize_reply(needle) not in normalized_text:
             return False, f"в ответе нет «{needle}» (ответ: {text[:120]})"
     for needle in expect.get("reply_not_contains", []) or []:
-        if needle.lower() in text.lower():
+        if _normalize_reply(needle) in normalized_text:
             return False, f"в ответе лишнее «{needle}»"
+    for pattern in expect.get("reply_matches", []) or []:
+        if not re.search(pattern, normalized_text):
+            return False, f"ответ не соответствует шаблону {pattern!r} (ответ: {text[:220]})"
 
     state = expect.get("state", {}) or {}
     if "card_status" in state:

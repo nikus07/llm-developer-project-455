@@ -288,7 +288,7 @@ async def escalate(session: Session, card, reason: str) -> str:
 async def _plan_of(session: Session, message: str, emit: Emit):
     """План хода с гейтом: что отброшено — видно в событии плана."""
     if session.planner is None:
-        session.planner = planner.build_planner()
+        session.planner = planner.build_planner(session.user.role)
     raw_plan, session.thread = await planner.next_plan(
         session.planner, session.thread, message, trace_id=session.trace_id
     )

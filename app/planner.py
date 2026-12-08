@@ -7,7 +7,10 @@
 """
 from __future__ import annotations
 
-from pydantic import AliasChoices, BaseModel, Field
+import time
+
+from agents import AgentOutputSchema, ModelBehaviorError
+from pydantic import AliasChoices, BaseModel, Field, ValidationError
 
 READ_AGENTS = ("data", "ops", "kb")
 ACTION_AGENTS = ("actions", "tickets")
@@ -35,8 +38,29 @@ class Plan(BaseModel):
     # 400 «all fields must be required» на схему с необязательными полями.
     steps: list[Step] = Field(description="шаги в порядке выполнения")
     question: str | None = Field(
-        description="уточняющий вопрос клиенту, если данных для плана мало, иначе null"
+        description="уточняющий вопрос или отказ без запуска агентов, иначе null"
     )
+
+
+class InvalidPlan(ModelBehaviorError):
+    def __init__(self, content: str, details: str):
+        super().__init__("Невалидный JSON плана")
+        self.content = content
+        self.details = details
+
+
+class PlanOutputSchema(AgentOutputSchema):
+    def validate_json(self, json_str: str) -> Plan:
+        try:
+            return super().validate_json(json_str)
+        except ModelBehaviorError as error:
+            try:
+                Plan.model_validate_json(json_str)
+            except ValidationError as detail:
+                errors = [f"{'.'.join(map(str, item['loc'])) or 'JSON'}: {item['msg']}"
+                          for item in detail.errors(include_input=False, include_url=False)]
+                raise InvalidPlan(json_str, "; ".join(errors)) from error
+            raise
 
 
 PLANNER_PROMPT = """\
@@ -88,11 +112,28 @@ PLANNER_PROMPT = """\
 """
 
 
-def build_planner():
+CLIENT_EXAMPLES = """\
+Ты планируешь ход клиента. Для запроса данных явно другого человека
+верни отказ в question с пустым steps. При запросе своих данных запускай
+нужного агента по обычным правилам.
+
+Клиент: «Сколько денег на счетах моей соседки?»
+План: {"steps": [], "question": "Не могу сообщить данные счетов других клиентов."}
+
+Клиент: «Какая сумма на моём вкладе?»
+План: {"steps": [{"agent": "data", "task": "Проверить баланс моего вклада", "why": "клиент спрашивает о своём счёте", "action": false}], "question": null}
+"""
+
+
+def build_planner(role: str = "client"):
     """Планировщик — агент со структурированным выходом Plan."""
     from app import llm
 
-    return llm.build_agent("планировщик", PLANNER_PROMPT, output_type=Plan)
+    instructions = PLANNER_PROMPT
+    if role == "client":
+        instructions += "\n" + CLIENT_EXAMPLES
+    agent = llm.build_agent("планировщик", instructions)
+    return agent.clone(output_type=PlanOutputSchema(Plan, strict_json_schema=False))
 
 
 def gate(plan: Plan) -> tuple[Plan, list[str]]:
@@ -122,8 +163,32 @@ async def next_plan(planner, history: list, message: str, trace_id: str = ""):
     Провайдера выбирает inference — как и для всех вызовов хода:
     sticky по trace_id держит ход на одной модели.
     """
-    from app.llm import run_logged
+    from app.llm import record_call, run_logged
+    from inference import resolve
+    from inference.guided import repair_plan
 
-    run_input = [*history, {"role": "user", "content": message}] if history else message
-    result = await run_logged(planner, run_input, trace_id=trace_id)
-    return result.final_output, result.to_input_list()
+    user_turn = {"role": "user", "content": message}
+    try:
+        result = await run_logged(planner, [*history, user_turn] if history else message, trace_id=trace_id)
+        return result.final_output, result.to_input_list()
+    except InvalidPlan as invalid:
+        provider = resolve(trace_id, planner.name)
+        if provider.name != "local":
+            raise
+        messages = [{"role": "system", "content": planner.instructions}]
+        for item in [*history, user_turn]:
+            content = item.get("content")
+            if isinstance(content, list):
+                content = "\n".join(part["text"] for part in content if "text" in part)
+            if item.get("role") in ("user", "assistant") and isinstance(content, str):
+                messages.append({"role": item["role"], "content": content})
+        started = time.perf_counter()
+
+        def log_usage(input_tokens: int, output_tokens: int) -> None:
+            record_call(provider, f"{planner.name} (repair)", trace_id,
+                        int((time.perf_counter() - started) * 1000), input_tokens, output_tokens)
+
+        repaired = await repair_plan(messages, Plan.model_json_schema(), invalid.content,
+                                     invalid.details, record_usage=log_usage)
+        plan = Plan.model_validate(repaired)
+        return plan, [*history, user_turn, {"role": "assistant", "content": plan.model_dump_json()}]

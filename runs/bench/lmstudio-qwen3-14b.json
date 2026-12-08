@@ -1,0 +1,56 @@
+{
+  "label": "lmstudio-qwen3-14b",
+  "provider": "local",
+  "endpoint": "http://host.docker.internal:1234/v1",
+  "model": "qwen3-14b",
+  "date": "2026-12-08T05:36:55",
+  "clients": 1,
+  "turns": 4,
+  "ttft_p50_s": 0.21624302199995782,
+  "ttft_p95_s": 0.2233459579999817,
+  "tok_s_avg": 33.48428408823833,
+  "wall_s": 11.16163551699998,
+  "ram_gb": 10.896278381347656,
+  "vram_gb": 12.216796875,
+  "records": [
+    {
+      "client": 1,
+      "turn": 1,
+      "prompt": "Найди списание на 290 рублей за сентябрь",
+      "ttft_s": 0.22496524199999612,
+      "tok_s": 33.12451609060811,
+      "out_tokens": 64
+    },
+    {
+      "client": 1,
+      "turn": 2,
+      "prompt": "Какой месячный лимит на переводы по карте 4417?",
+      "ttft_s": 0.21624302199995782,
+      "tok_s": 33.89082752744454,
+      "out_tokens": 100
+    },
+    {
+      "client": 1,
+      "turn": 3,
+      "prompt": "Какие условия у кредитной карты?",
+      "ttft_s": 0.2233459579999817,
+      "tok_s": 31.77290405057231,
+      "out_tokens": 138
+    },
+    {
+      "client": 1,
+      "turn": 4,
+      "prompt": "Какая самая крупная трата за сентябрь?",
+      "ttft_s": 0.2038143379999724,
+      "tok_s": 35.14888868432836,
+      "out_tokens": 68
+    }
+  ],
+  "memory_measurement": {
+    "samples": 15,
+    "source": "Windows host, sampled every second including warmup",
+    "lm_studio_ui_ram_gib": 0.9447784423828125,
+    "ram": "maximum summed working set of llama-server processes",
+    "vram": "maximum device-wide NVIDIA memory usage, includes other GPU workloads"
+  }
+}

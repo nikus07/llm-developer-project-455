@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07T17:35:21+03:00",
+  "git_rev": "f84e074",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "qwen3:4b-instruct-2507-q4_K_M"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+  ],
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": false,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "quiet-local-first",
+  "notes": "",
+  "run": "2026-12-07_173521_452189_quiet-local-first"
+}

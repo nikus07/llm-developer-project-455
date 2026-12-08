@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08T08:58:39+03:00",
+  "git_rev": "f84e074",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-14b"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "qwen3-14b"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-3",
+  "notes": "Гипотеза. Примеры плана для чужих и собственных счетов и температура 0,0 закрепят отказ без инструментов.",
+  "run": "2026-12-08_085839_545125_iter-3"
+}

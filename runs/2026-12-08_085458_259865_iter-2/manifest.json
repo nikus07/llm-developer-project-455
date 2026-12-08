@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08T08:54:58+03:00",
+  "git_rev": "f84e074",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-14b"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "qwen3-14b"
+    }
+  ],
+  "inference": {
+    "temperature": 0.1,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "iter-2",
+  "notes": "Гипотеза. Контракт первого вызова search_kb уберёт текст без поиска. Группа write-инструментов содержит только подготовку действий, а клиент без записи сохраняет инструменты чтения.",
+  "run": "2026-12-08_085458_259865_iter-2"
+}

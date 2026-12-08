@@ -84,6 +84,22 @@ def _capture(trace_id, agent_label, provider, task, result, latency_ms, usage) -
         pass
 
 
+def record_call(provider, agent_name: str, trace_id: str, latency_ms: int,
+                input_tokens: int, output_tokens: int) -> None:
+    from core import db
+    from inference import version_of
+
+    db.execute(
+        "insert into llm_calls(trace_id, agent, model, provider, model_version,"
+        " input_tokens, output_tokens, latency_ms)"
+        " values (%s, %s, %s, %s, %s, %s, %s, %s)",
+        (
+            trace_id or None, f"{provider.name}:{agent_name}", provider.model,
+            provider.name, version_of(provider), input_tokens, output_tokens, latency_ms,
+        ),
+    )
+
+
 async def run_logged(agent, task, *, trace_id: str = ""):
     """Вызов агента через inference с записью в llm_calls → result.
 
@@ -94,9 +110,7 @@ async def run_logged(agent, task, *, trace_id: str = ""):
     """
     import time
 
-    from core import db
-
-    from inference import run, version_of
+    from inference import run
 
     t0 = time.perf_counter()
     result, provider = await run(agent, task, trace_id=trace_id, agent_id=agent.name)
@@ -104,16 +118,8 @@ async def run_logged(agent, task, *, trace_id: str = ""):
 
     usage = result.context_wrapper.usage
     _capture(trace_id, f"{provider.name}:{agent.name}", provider, task, result, latency_ms, usage)
-    db.execute(
-        "insert into llm_calls(trace_id, agent, model, provider, model_version,"
-        " input_tokens, output_tokens, latency_ms)"
-        " values (%s, %s, %s, %s, %s, %s, %s, %s)",
-        (
-            trace_id or None, f"{provider.name}:{agent.name}", provider.model,
-            provider.name, version_of(provider),
-            usage.input_tokens or 0, usage.output_tokens or 0, latency_ms,
-        ),
-    )
+    record_call(provider, agent.name, trace_id, latency_ms,
+                usage.input_tokens or 0, usage.output_tokens or 0)
     return result
 
 

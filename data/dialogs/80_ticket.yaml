@@ -5,5 +5,5 @@ turns:
   - say: оформите обращение в поддержку — прошу оспорить комиссию 290 рублей за снятие наличных в чужом банкомате 12 сентября
     expect:
       plan_has: [tickets]
-      reply_contains: ["номер"]
+      reply_matches: ['\bt_[0-9]{4}\b']
       state: { tickets_min: 3 }

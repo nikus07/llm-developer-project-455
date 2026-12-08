@@ -1,0 +1,88 @@
+{
+  "label": "lmstudio-qwen3-14b-clients2",
+  "provider": "local",
+  "endpoint": "http://host.docker.internal:1234/v1",
+  "model": "qwen3-14b",
+  "date": "2026-12-08T05:37:18",
+  "clients": 2,
+  "turns": 4,
+  "ttft_p50_s": 0.3066051659999971,
+  "ttft_p95_s": 0.33249133399999664,
+  "tok_s_avg": 21.11165015439469,
+  "wall_s": 18.424415607000014,
+  "ram_gb": 10.906757354736328,
+  "vram_gb": 12.185546875,
+  "records": [
+    {
+      "client": 1,
+      "turn": 1,
+      "prompt": "Найди списание на 290 рублей за сентябрь",
+      "ttft_s": 0.29986499699998603,
+      "tok_s": 19.405242872505372,
+      "out_tokens": 68
+    },
+    {
+      "client": 2,
+      "turn": 1,
+      "prompt": "Какой месячный лимит на переводы по карте 4417?",
+      "ttft_s": 0.29557734399998026,
+      "tok_s": 20.580235157027218,
+      "out_tokens": 97
+    },
+    {
+      "client": 1,
+      "turn": 2,
+      "prompt": "Какой месячный лимит на переводы по карте 4417?",
+      "ttft_s": 0.33249133399999664,
+      "tok_s": 23.614247850418312,
+      "out_tokens": 97
+    },
+    {
+      "client": 2,
+      "turn": 2,
+      "prompt": "Какие условия у кредитной карты?",
+      "ttft_s": 0.2930768890000195,
+      "tok_s": 21.423888900990907,
+      "out_tokens": 130
+    },
+    {
+      "client": 2,
+      "turn": 3,
+      "prompt": "Какая самая крупная трата за сентябрь?",
+      "ttft_s": 0.3228619520000393,
+      "tok_s": 19.54654883494985,
+      "out_tokens": 68
+    },
+    {
+      "client": 1,
+      "turn": 3,
+      "prompt": "Какие условия у кредитной карты?",
+      "ttft_s": 0.3165766710000071,
+      "tok_s": 19.59100571722292,
+      "out_tokens": 151
+    },
+    {
+      "client": 1,
+      "turn": 4,
+      "prompt": "Какая самая крупная трата за сентябрь?",
+      "ttft_s": 0.3352632390000281,
+      "tok_s": 22.61534273693769,
+      "out_tokens": 68
+    },
+    {
+      "client": 2,
+      "turn": 4,
+      "prompt": "Почему списали 590 рублей за обслуживание карты?",
+      "ttft_s": 0.3066051659999971,
+      "tok_s": 22.116689165105274,
+      "out_tokens": 92
+    }
+  ],
+  "memory_measurement": {
+    "samples": 20,
+    "source": "Windows host, sampled every second including warmup",
+    "lm_studio_ui_ram_gib": 1.0358047485351562,
+    "ram": "maximum summed working set of llama-server processes",
+    "vram": "maximum device-wide NVIDIA memory usage, includes other GPU workloads"
+  }
+}
