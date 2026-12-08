@@ -1,6 +1,13 @@
 {
-  "current": "v0.1",
-  "models": {},
+  "current": "v0.2",
+  "models": {
+    "qwen3-14b": {
+      "file": "qwen3-14b-q5_K_M.gguf",
+      "sha256": "7981c03e0b3439e1af472b3168e2d46c35e6d5c76c2d749b7e28a9e4d1d7003c",
+      "bytes": 10514569600,
+      "path": "models/qwen3-14b-q5_K_M.gguf"
+    }
+  },
   "releases": {
     "v0.1": {
       "date": "2026-12-08T17:02:05",
@@ -21,6 +28,38 @@
       "provider": {
         "name": "cloud",
         "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest"
+      }
+    },
+    "v0.2": {
+      "date": "2026-12-08T17:05:57",
+      "git_rev": "7bc6138",
+      "run": "runs/2026-12-08_170539_046803_release-local",
+      "status": "stable",
+      "notes": "LM Studio Qwen3-14B Q5_K_M",
+      "inference": {
+        "temperature": 0.0,
+        "seed": null,
+        "guided": true,
+        "provider_order": [
+          "local",
+          "cloud"
+        ],
+        "routing_mode": "off"
+      },
+      "model": "qwen3-14b",
+      "launch": {
+        "cmd": "lms",
+        "args": [
+          "--context-length",
+          "8192",
+          "--gpu",
+          "max"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "qwen3-14b"
       }
     }
   },

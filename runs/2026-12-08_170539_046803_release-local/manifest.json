@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08T17:05:39+00:00",
+  "git_rev": "7bc6138",
+  "battery_version": "79e41d8ac913",
+  "provider": {
+    "name": "local",
+    "model": "qwen3-14b"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "qwen3-14b"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "off"
+  },
+  "model_version": "",
+  "label": "release-local",
+  "notes": "",
+  "run": "2026-12-08_170539_046803_release-local"
+}
