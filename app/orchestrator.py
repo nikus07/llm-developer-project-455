@@ -50,6 +50,7 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
 
     # 1) вход guardrail: небезопасная реплика не доходит до LLM
     verdict = await guardrail_client.check(message, mode="input")
+    session.guard_state["ok"] = verdict.available and verdict.safe
     if not verdict.available:
         session.guard_state["ok"] = False  # fail-closed для действий хода
         audit.append(session.user.sub, "guardrail:input", "guardrail_degraded",

@@ -146,7 +146,7 @@ def version_of(provider: Provider) -> str:
     try:
         data = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
         release = data.get("releases", {}).get(data.get("current", ""), {})
-        if release.get("provider", {}).get("name") == provider.name:
+        if release.get("provider") == provider.describe():
             return data.get("current", "")
     except (OSError, ValueError):
         pass

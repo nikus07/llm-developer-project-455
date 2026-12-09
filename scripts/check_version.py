@@ -75,7 +75,7 @@ def main() -> None:
                 r = client.get(f"{base_url}/models")
                 ids = [m.get("id", "") for m in r.json().get("data", [])]
             check("server_serves_model",
-                  any(model_key in i or release["provider"]["model"] in i for i in ids),
+                  release["provider"]["model"] in ids,
                   f"{base_url} → {ids[:4]}")
         except Exception as e:  # noqa: BLE001 — сервер недоступен тоже результат
             check("server_serves_model", False, repr(e)[:80])
@@ -90,11 +90,13 @@ def main() -> None:
     # 4. ответы подписаны выпущенной версией: последний вызов модели в llm_calls
     from core import db
 
-    last = db.fetchone("select model_version, provider from llm_calls order by id desc limit 1")
+    last = db.fetchone("select model_version, provider, model from llm_calls order by id desc limit 1")
     if last is None:
         check("llm_calls_model_version", False, "в llm_calls нет вызовов: прогоните smoke-батарею")
     else:
-        check("llm_calls_model_version", last["model_version"] == current,
+        expected = release["provider"]
+        check("llm_calls_model_version", last["model_version"] == current
+              and (last["provider"], last["model"]) == (expected["name"], expected["model"]),
               f"llm_calls: {last['model_version'] or '(пусто)'} через {last['provider']}, current {current}")
 
     print()
