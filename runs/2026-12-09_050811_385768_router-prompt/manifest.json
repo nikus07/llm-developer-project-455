@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-09T05:08:11+00:00",
+  "git_rev": "040a027",
+  "battery_version": "e8407d59d10a",
+  "provider": {
+    "name": "local",
+    "model": "bank-qwen3-4b-q4"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "bank-qwen3-4b-q4"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "prompt"
+  },
+  "model_version": "",
+  "label": "router-prompt",
+  "notes": "",
+  "run": "2026-12-09_050811_385768_router-prompt"
+}
