@@ -1,0 +1,2 @@
+python scripts/run_scenarios.py
+make: *** [Makefile:80: scenarios] Terminated

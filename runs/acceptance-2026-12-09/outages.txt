@@ -1,0 +1,30 @@
+INFO:     Started server process [184]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8041 (Press CTRL+C to quit)
+local tr_9111bf7baf3c ['local'] SSE OK
+local tr_cd6f1ddf82ae ['local'] SSE OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [184]
+INFO:     Started server process [199]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8041 (Press CTRL+C to quit)
+cloud tr_0726e1e2c45f ['cloud'] SSE OK
+cloud tr_f5bc9eed9c6d ['cloud'] SSE OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [199]
+Cloud transport: [EMAIL] present; synthetic address absent 8 requests
+INFO:     Started server process [202]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8041 (Press CTRL+C to quit)
+none tr_54c05f3e8938 t_2506 ticket, audit, SSE OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [202]

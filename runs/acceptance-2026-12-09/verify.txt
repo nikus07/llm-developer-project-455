@@ -1,0 +1,14 @@
+python -m scripts.check_version
+current: v0.4 (bank-qwen3-4b-q4, rev a99affa)
+
+[ok ] sha256_matches bank-q4_k_m.gguf
+[ok ] server_serves_model http://host.docker.internal:1234/v1 → ['bank-qwen3-4b-q4', 'bank-qwen3-4b-trained', 'bank-qwen3-4b@q4_k_m', 'bank-qwen3-4b@f16']
+[ok ] action_block_card: pending_confirmation
+[ok ] read_balance: answer
+[ok ] refuse_foreign: refusal
+
+smoke-батарея: 3/3 зелёные
+[ok ] smoke_battery 
+[ok ] llm_calls_model_version llm_calls: v0.4 через local, current v0.4
+
+check_version: выпущено v0.4 = крутится v0.4

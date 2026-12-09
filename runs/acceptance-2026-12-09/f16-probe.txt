@@ -1,0 +1,7 @@
+
+──── матрица сценариев ────
+[ok ] 10_read_balance 
+[ok ] 11_read_card_inventory 
+[ok ] 20_kb_card_terms 
+
+итого: 3/3 зелёные
