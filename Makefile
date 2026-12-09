@@ -95,7 +95,7 @@ metrics:
 	python -m scripts.metrics_report
 
 tco:
-	python -m scripts.tco
+	python -m scripts.tco --compare runs/2026-12-09_052724_693216_hybrid-cloud-only runs/2026-12-09_052509_813248_hybrid-local-only runs/2026-12-09_051853_462513_anonymizer-release --bench runs/bench/economics-cloud.json runs/bench/economics-q4.json --out docs/economics.md
 
 reset:
 	curl -s -X POST http://127.0.0.1:8100/mock/admin/reset

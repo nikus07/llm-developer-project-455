@@ -1,0 +1,49 @@
+{
+  "label": "economics-cloud",
+  "provider": "cloud",
+  "endpoint": "https://ai.api.cloud.yandex.net/v1",
+  "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest",
+  "date": "2026-12-09T12:57:05",
+  "clients": 1,
+  "turns": 4,
+  "ttft_p50_s": 0.5038207650000004,
+  "ttft_p95_s": 0.6926591370000068,
+  "tok_s_avg": 34.37408908310009,
+  "wall_s": 16.878312499000003,
+  "ram_gb": null,
+  "vram_gb": 0,
+  "records": [
+    {
+      "client": 1,
+      "turn": 1,
+      "prompt": "Найди списание на 290 рублей за сентябрь",
+      "ttft_s": 1.3231937270000032,
+      "tok_s": 29.341797221012186,
+      "out_tokens": 117
+    },
+    {
+      "client": 1,
+      "turn": 2,
+      "prompt": "Какой месячный лимит на переводы по карте 4417?",
+      "ttft_s": 0.6926591370000068,
+      "tok_s": 27.742541568046047,
+      "out_tokens": 93
+    },
+    {
+      "client": 1,
+      "turn": 3,
+      "prompt": "Какие условия у кредитной карты?",
+      "ttft_s": 0.5038207650000004,
+      "tok_s": 39.6004634752476,
+      "out_tokens": 205
+    },
+    {
+      "client": 1,
+      "turn": 4,
+      "prompt": "Какая самая крупная трата за сентябрь?",
+      "ttft_s": 0.4785096140000036,
+      "tok_s": 40.811554068094516,
+      "out_tokens": 178
+    }
+  ]
+}
