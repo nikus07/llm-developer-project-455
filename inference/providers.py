@@ -85,6 +85,10 @@ def setup_pool() -> list[Provider]:
             max_retries=0,
             http_client=httpx.AsyncClient(trust_env=False, timeout=180),
         )
+        if name == "cloud" and os.environ.get("ANONYMIZE_CLOUD", "1") != "0":
+            from inference.anonymizer import MaskedAsyncOpenAI
+
+            client = MaskedAsyncOpenAI(client)
         pool.append(Provider(name, model, client))
     if not pool:
         raise SystemExit("Нет настроенных провайдеров LLM: проверьте LLM_PROVIDER_ORDER и LLM_*_BASE_URL/MODEL")
