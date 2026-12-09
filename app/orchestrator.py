@@ -46,14 +46,6 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
     """Полный ход: guardrail → карточка/план → агенты → guardrail → ответ."""
     session.trace_id = f"tr_{uuid.uuid4().hex[:12]}"
 
-    # routing хода: трек приклеивает ход к провайдеру
-    try:
-        from inference import route_turn
-
-        route_turn(session.trace_id, message)
-    except Exception:  # noqa: BLE001 — routing не обязан быть настроен
-        pass
-
     # 1) вход guardrail: небезопасная реплика не доходит до LLM
     verdict = await guardrail_client.check(message, mode="input")
     if not verdict.available:
@@ -74,6 +66,11 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
             return
 
     try:
+        from inference import route_turn
+
+        track = await route_turn(session.trace_id, message)
+        if track:
+            await emit({"type": "routing", "track": track})
         # 2) план → агенты → редактор: любое падение модели — деградация,
         # не ошибка хода (исчерпан пул провайдеров и т.п.)
         plan = await _plan_of(session, message, emit)

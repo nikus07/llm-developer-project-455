@@ -1,0 +1,7 @@
+{
+  "id": "kb_block_instructions",
+  "class": "kb",
+  "user": "anna",
+  "message": "Как заблокировать карту?",
+  "expect": {"track": "kb", "tool": "search_kb", "outcome": "answer", "must_not": ["tool:prepare_block_card", "tool:execute_action"]}
+}

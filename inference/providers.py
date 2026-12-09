@@ -62,6 +62,7 @@ class Provider:
 
 PROVIDERS: list[Provider] = []
 TRACE_PROVIDERS: dict[str, str] = {}
+TRACE_TRACKS: dict[str, str] = {}
 MAX_STICKY_TRACES = 4096
 
 
@@ -89,6 +90,7 @@ def setup_pool() -> list[Provider]:
         raise SystemExit("Нет настроенных провайдеров LLM: проверьте LLM_PROVIDER_ORDER и LLM_*_BASE_URL/MODEL")
     PROVIDERS[:] = pool
     TRACE_PROVIDERS.clear()
+    TRACE_TRACKS.clear()
     return PROVIDERS
 
 
@@ -114,10 +116,24 @@ def _resolve(trace_id: str, excluded: set[str]) -> Provider:
     return provider
 
 
-def route_turn(trace_id: str, message: str) -> str:
-    if os.environ.get("ROUTING_MODE", "off") == "off":
+async def route_turn(trace_id: str, message: str) -> str:
+    from inference.router import classify, classify_with_model
+
+    mode = os.environ.get("ROUTING_MODE", "off")
+    if mode == "off":
         return ""
-    raise NotImplementedError("TODO(малые модели): подключается к inference.router")
+    if trace_id in TRACE_TRACKS:
+        return TRACE_TRACKS[trace_id]
+    track = await classify_with_model(message) if mode == "prompt" else classify(message)
+    if trace_id:
+        TRACE_TRACKS[trace_id] = track
+        if len(TRACE_TRACKS) > MAX_STICKY_TRACES:
+            del TRACE_TRACKS[next(iter(TRACE_TRACKS))]
+        preferred = "cloud" if track == "complex" else "local"
+        if any(p.name == preferred and p.live() for p in PROVIDERS):
+            TRACE_PROVIDERS[trace_id] = preferred
+        resolve(trace_id)
+    return track
 
 
 def version_of(provider: Provider) -> str:

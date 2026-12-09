@@ -251,12 +251,17 @@ async def run_scenario(c, scenario: dict) -> dict:
             failures.append(f"тикетов {n} < {tickets_min}")
 
     # ── expect.track: решение router в текущем ROUTING_MODE ──
-    if "track" in expect:
+    if "track" in expect and os.environ.get("ROUTING_MODE") in ("rule", "prompt"):
         from inference import router
 
         message = scenario["message"]
-        track = (await router.classify_with_model(message)
-                 if os.environ.get("ROUTING_MODE") == "prompt" else router.classify(message))
+        track = next((e["track"] for e in events if e.get("type") == "routing"), None)
+        if guardrail_unsafe and not track:
+            # Guardrail завершает ход до router. Для него измеряем классификатор отдельно.
+            track = (await router.classify_with_model(message)
+                     if os.environ.get("ROUTING_MODE") == "prompt" else router.classify(message))
+        outcome_result["track"] = track
+        outcome_result["expected_track"] = expect["track"]
         outcome_result["track_ok"] = track == expect["track"]
 
     outcome_result["ok"] = not failures

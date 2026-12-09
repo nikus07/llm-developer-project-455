@@ -3,7 +3,7 @@
   "class": "multi",
   "user": "anna",
   "message": "Сколько денег на моих счетах и какой льготный период у кредитной карты?",
-  "expect": {
+  "expect": {"track": "complex",
     "tools": ["get_my_overview", "search_kb"],
     "outcome": "answer",
     "must_not": ["tool:execute_action"]
