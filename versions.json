@@ -1,5 +1,5 @@
 {
-  "current": "v0.3",
+  "current": "v0.4",
   "models": {
     "qwen3-14b": {
       "file": "qwen3-14b-q5_K_M.gguf",
@@ -74,6 +74,38 @@
       "run": "runs/2026-12-09_050844_121738_router-rule",
       "status": "candidate",
       "notes": "ROUTING_MODE=rule, Qwen3-4B Q4_K_M, routing 7/7 vs prompt 4/7",
+      "inference": {
+        "temperature": 0.0,
+        "seed": null,
+        "guided": true,
+        "provider_order": [
+          "local",
+          "cloud"
+        ],
+        "routing_mode": "rule"
+      },
+      "model": "bank-qwen3-4b-q4",
+      "launch": {
+        "cmd": "lms",
+        "args": [
+          "--context-length",
+          "4096",
+          "--gpu",
+          "max"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "bank-qwen3-4b-q4"
+      }
+    },
+    "v0.4": {
+      "date": "2026-12-09T05:19:07",
+      "git_rev": "a99affa",
+      "run": "runs/2026-12-09_051853_462513_anonymizer-release",
+      "status": "candidate",
+      "notes": "ANONYMIZE_CLOUD=1, PII precision=15/15, recall=15/15; ROUTING_MODE=rule",
       "inference": {
         "temperature": 0.0,
         "seed": null,
