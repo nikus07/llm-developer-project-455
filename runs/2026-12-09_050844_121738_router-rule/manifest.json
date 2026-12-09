@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-09T05:08:44+00:00",
+  "git_rev": "040a027",
+  "battery_version": "e8407d59d10a",
+  "provider": {
+    "name": "local",
+    "model": "bank-qwen3-4b-q4"
+  },
+  "observed_models": [
+    {
+      "provider": "local",
+      "model": "bank-qwen3-4b-q4"
+    },
+    {
+      "provider": "cloud",
+      "model": "gpt://b1gchvvf6ang9ojeepvr/deepseek-v4.1-flash/latest"
+    }
+  ],
+  "inference": {
+    "temperature": 0.0,
+    "seed": null,
+    "guided": true,
+    "provider_order": [
+      "local",
+      "cloud"
+    ],
+    "routing_mode": "rule"
+  },
+  "model_version": "",
+  "label": "router-rule",
+  "notes": "",
+  "run": "2026-12-09_050844_121738_router-rule"
+}

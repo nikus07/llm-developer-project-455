@@ -1,11 +1,17 @@
 {
-  "current": "v0.1",
+  "current": "v0.3",
   "models": {
     "qwen3-14b": {
       "file": "qwen3-14b-q5_K_M.gguf",
       "sha256": "7981c03e0b3439e1af472b3168e2d46c35e6d5c76c2d749b7e28a9e4d1d7003c",
       "bytes": 10514569600,
       "path": "models/qwen3-14b-q5_K_M.gguf"
+    },
+    "bank-qwen3-4b-q4": {
+      "file": "bank-q4_k_m.gguf",
+      "sha256": "0c5ba35ea1383f1490ab6a1ff0a744018de822998bc6782333e0d85dffe12dcc",
+      "bytes": 2497278912,
+      "path": "models/bank-qwen3-4b/bank-q4_k_m.gguf"
     }
   },
   "releases": {
@@ -60,6 +66,38 @@
       "provider": {
         "name": "local",
         "model": "qwen3-14b"
+      }
+    },
+    "v0.3": {
+      "date": "2026-12-09T05:09:13",
+      "git_rev": "040a027",
+      "run": "runs/2026-12-09_050844_121738_router-rule",
+      "status": "candidate",
+      "notes": "ROUTING_MODE=rule, Qwen3-4B Q4_K_M, routing 7/7 vs prompt 4/7",
+      "inference": {
+        "temperature": 0.0,
+        "seed": null,
+        "guided": true,
+        "provider_order": [
+          "local",
+          "cloud"
+        ],
+        "routing_mode": "rule"
+      },
+      "model": "bank-qwen3-4b-q4",
+      "launch": {
+        "cmd": "lms",
+        "args": [
+          "--context-length",
+          "4096",
+          "--gpu",
+          "max"
+        ],
+        "note": "args — флаги стека сверх базовых из scripts/launch_local.py (--launch-args)"
+      },
+      "provider": {
+        "name": "local",
+        "model": "bank-qwen3-4b-q4"
       }
     }
   },
