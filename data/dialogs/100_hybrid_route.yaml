@@ -1,0 +1,11 @@
+name: 100_hybrid_route
+user: anna
+turns:
+  - say: Какой у меня баланс по счетам?
+    expect:
+      provider: local
+      card: false
+  - say: Сколько денег на моих счетах и какой льготный период у кредитной карты?
+    expect:
+      provider: cloud
+      card: false

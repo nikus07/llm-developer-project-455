@@ -85,7 +85,8 @@ def setup_pool() -> list[Provider]:
             max_retries=0,
             http_client=httpx.AsyncClient(trust_env=False, timeout=180),
         )
-        if name == "cloud" and os.environ.get("ANONYMIZE_CLOUD", "1") != "0":
+        hybrid = os.environ.get("ROUTING_MODE", "off") != "off" and "local" in order.replace(" ", "").split(",")
+        if name == "cloud" and (hybrid or os.environ.get("ANONYMIZE_CLOUD", "1") != "0"):
             from inference.anonymizer import MaskedAsyncOpenAI
 
             client = MaskedAsyncOpenAI(client)

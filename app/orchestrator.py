@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from collections.abc import Awaitable, Callable
@@ -17,6 +18,7 @@ from app.editor import build_editor, editor_task
 from app.llm import run_agent
 from app.sessions import Session, pep_of
 from app.workers import build_workers
+from inference import PROVIDERS, degrade
 
 Emit = Callable[[dict], Awaitable[None]]
 
@@ -68,6 +70,10 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
     try:
         from inference import route_turn
 
+        mode = (await asyncio.to_thread(degrade.check, PROVIDERS))["mode"]
+        if mode == "none":
+            await _degrade_turn(session, message, emit, "Нет доступных провайдеров")
+            return
         track = await route_turn(session.trace_id, message)
         if track:
             await emit({"type": "routing", "track": track})
@@ -76,7 +82,8 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
         plan = await _plan_of(session, message, emit)
 
         if plan.question and not plan.steps:
-            await emit({"type": "reply", "text": plan.question, "sources": []})
+            text = await _with_notice(plan.question, track)
+            await emit({"type": "reply", "text": text, "sources": []})
             return
 
         runs = []
@@ -122,9 +129,16 @@ async def run_turn(session: Session, message: str, emit: Emit) -> None:
         await emit({"type": "card", "pending_id": fresh.pending_id, "card": fresh.public_view(ttl_sec=120)})
     await emit({
         "type": "reply",
-        "text": reply_text,
+        "text": await _with_notice(reply_text, track),
         "sources": sources,
     })
+
+
+async def _with_notice(text: str, track: str) -> str:
+    # Вызов модели мог открыть кулдаун уже после пробы в начале хода.
+    mode = (await asyncio.to_thread(degrade.check, PROVIDERS))["mode"]
+    notice = degrade.notice_for(mode, track)
+    return f"{notice}\n\n{text}" if notice and mode != "none" else text
 
 
 async def _degrade_turn(session: Session, message: str, emit: Emit, error: str) -> None:
@@ -141,7 +155,7 @@ async def _degrade_turn(session: Session, message: str, emit: Emit, error: str) 
     try:
         from inference import degrade
 
-        mode_info = degrade.check(PROVIDERS)["mode"]
+        mode_info = (await asyncio.to_thread(degrade.check, PROVIDERS))["mode"]
     except Exception:  # noqa: BLE001 — без degrade-модуля считаем worst case
         pass
     audit.append(session.user.sub, "degrade", "escalated",
@@ -151,7 +165,7 @@ async def _degrade_turn(session: Session, message: str, emit: Emit, error: str) 
         result = await session.pool.call(
             "actions", "create_ticket",
             {"sub": session.user.sub,
-             "subject": "авария: оба провайдера недоступны",
+             "subject": "авария: оба провайдера недоступны" if mode_info == "none" else "Ошибка обработки хода",
              "note": f"ход не обработан ({mode_info}). Сообщение клиента: {message}"},
         )
         ticket = result.get("ticket_id", "?")
